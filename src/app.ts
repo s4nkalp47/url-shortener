@@ -1,6 +1,7 @@
 import express from 'express';
 import type {Request, Response, NextFunction} from 'express';
 import { shorteningRouter } from './shortening/routes.ts';
+import { redirectionRouter } from './redirection/routes.ts';
 
 export const app = express();
 
@@ -10,7 +11,9 @@ app.get('/health', (_req: Request, res: Response) => {
     res.json({ok: true});
 });
 
-app.use('/api',shorteningRouter);
+app.use('/api', shorteningRouter);
+
+app.use(redirectionRouter);
 
 app.use((_req: Request, res: Response) => {
     res.status(404).json({error: 'Not found'});
