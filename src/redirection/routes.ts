@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { resolveLink } from './resolveLink.ts';
+import { recordClick } from "../analytics/clickCounter.ts";
 
 const CODE_PATTERN = /^[0-9a-zA-Z]{1,16}$/;
 
@@ -20,5 +21,6 @@ redirectionRouter.get('/:code', async (req, res) => {
         res.status(410).json({ error: 'This link has expired' });
         return;
     }
+    recordClick(code);
     res.redirect(302, link.longUrl);
 })
