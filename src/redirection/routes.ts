@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { findByCode } from "../db/shortUrls.ts";
+import { resolveLink } from './resolveLink.ts';
 
 const CODE_PATTERN = /^[0-9a-zA-Z]{1,16}$/;
 
@@ -11,14 +11,14 @@ redirectionRouter.get('/:code', async (req, res) => {
         res.status(404).json({ error: 'Not found' });
         return;
     }
-    const row = await findByCode(code);
-    if(!row){
-        res.status(404).json({ error: 'Not found'});
+    const link = await resolveLink(code);
+    if (!link) {
+    res.status(404).json({ error: 'Not found' });
         return;
     }
-    if(row.expires_at && row.expires_at.getTime() <= Date.now()){
-        res.status(410).json({error: 'This link has expired' });
+    if (link.expiresAt !== null && link.expiresAt <= Date.now()) {
+        res.status(410).json({ error: 'This link has expired' });
         return;
     }
-    res.redirect(302, row.long_url);
+    res.redirect(302, link.longUrl);
 })
