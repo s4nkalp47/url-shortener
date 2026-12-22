@@ -1,6 +1,7 @@
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { pool } from './index.ts';
 import type { ShortUrlRow } from "./index.ts";
+import { encode } from "../utils/base62.ts";
 
 type ShortUrlRecord = ShortUrlRow & RowDataPacket;
 
@@ -23,7 +24,7 @@ export async function createShortUrl(longUrl: string): Promise<ShortUrlRow> {
       [longUrl],
     );
     const id = result.insertId;
-    const code = String(id); // TODO: replace with encode(id)
+    const code = encode(id);
 
     await conn.execute('UPDATE short_urls SET code = ? WHERE id = ?', [code, id]);
 
